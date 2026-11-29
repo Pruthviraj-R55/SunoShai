@@ -9,6 +9,7 @@ import { scamAnalysisService } from './services/analysisService';
 import {
   getSpeechLangTag,
   getSpeechRecognitionConstructor,
+  hasSpeechVoiceForLanguage,
   speakText,
   stopSpeaking,
   type SpeechRecognitionInstance,
@@ -57,7 +58,11 @@ export function App() {
   const recognitionRef = useRef<SpeechRecognitionInstance | null>(null);
 
   const [isSpeaking, setIsSpeaking] = useState(false);
+  const [isGeneratingAudio, setIsGeneratingAudio] = useState(false);
   const [ttsUnavailable, setTtsUnavailable] = useState(false);
+  const cloudRequestRef = useRef<AbortController | null>(null);
+  const audioRef = useRef<HTMLAudioElement | null>(null);
+  const audioUrlRef = useRef<string | null>(null);
 
   const [familyContact, setFamilyContact] = useState<FamilyContact | null>(loadSavedFamilyContact);
   const [showUrgentFlow, setShowUrgentFlow] = useState(false);
@@ -79,7 +84,7 @@ export function App() {
     }
     return () => {
       recognitionRef.current?.abort();
-      stopSpeaking();
+      handleStopAudio();
     };
   }, []);
 
@@ -178,29 +183,103 @@ export function App() {
     }
   };
 
+  const clearCloudAudio = () => {
+    cloudRequestRef.current?.abort();
+    cloudRequestRef.current = null;
+    if (audioRef.current) {
+      audioRef.current.pause();
+      audioRef.current.onended = null;
+      audioRef.current.onerror = null;
+      audioRef.current = null;
+    }
+    if (audioUrlRef.current) {
+      URL.revokeObjectURL(audioUrlRef.current);
+      audioUrlRef.current = null;
+    }
+    setIsGeneratingAudio(false);
+    setIsSpeaking(false);
+  };
+
+  const playCloudAudio = async (text: string, selectedLanguage: LanguageCode) => {
+    clearCloudAudio();
+    stopSpeaking();
+    setTtsUnavailable(false);
+    setIsGeneratingAudio(true);
+    const controller = new AbortController();
+    cloudRequestRef.current = controller;
+
+    try {
+      const response = await fetch('/api/tts', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ text, language: selectedLanguage }),
+        signal: controller.signal,
+      });
+      const contentType = response.headers.get('content-type')?.toLowerCase() ?? '';
+      if (!response.ok || !contentType.startsWith('audio/')) throw new Error('audio_unavailable');
+      const blob = await response.blob();
+      if (!blob.size || blob.size > 5_000_000 || controller.signal.aborted) {
+        throw new Error('invalid_audio');
+      }
+
+      const url = URL.createObjectURL(blob);
+      audioUrlRef.current = url;
+      const audio = new Audio(url);
+      audioRef.current = audio;
+      audio.onended = () => {
+        if (audioRef.current !== audio) return;
+        clearCloudAudio();
+      };
+      audio.onerror = () => {
+        if (audioRef.current !== audio) return;
+        clearCloudAudio();
+        setTtsUnavailable(true);
+      };
+      await audio.play();
+      if (audioRef.current === audio) {
+        setIsGeneratingAudio(false);
+        setIsSpeaking(true);
+      }
+    } catch {
+      if (!controller.signal.aborted) setTtsUnavailable(true);
+      if (cloudRequestRef.current === controller) {
+        cloudRequestRef.current = null;
+        setIsGeneratingAudio(false);
+        setIsSpeaking(false);
+      }
+    }
+  };
+
   const handleReplayAudio = () => {
     if (!result) return;
     setTtsUnavailable(false);
-    speakText({
+    clearCloudAudio();
+    stopSpeaking();
+
+    if (!hasSpeechVoiceForLanguage(language)) {
+      void playCloudAudio(result.speechText, language);
+      return;
+    }
+
+    const started = speakText({
       text: result.speechText,
       language,
       onStart: () => setIsSpeaking(true),
       onEnd: () => setIsSpeaking(false),
-      onUnavailable: () => {
-        setIsSpeaking(false);
-        setTtsUnavailable(true);
-      },
+      onUnavailable: () => void playCloudAudio(result.speechText, language),
     });
+    if (!started) void playCloudAudio(result.speechText, language);
   };
 
   const handleStopAudio = () => {
+    clearCloudAudio();
     stopSpeaking();
-    setIsSpeaking(false);
   };
 
   const handleCheckAnother = () => {
     stopSpeaking();
     setIsSpeaking(false);
+    setIsGeneratingAudio(false);
     setTtsUnavailable(false);
     setResult(null);
     setAnalyzedMessage('');
@@ -393,6 +472,7 @@ export function App() {
             analyzedMessage={analyzedMessage}
             ui={ui}
             isSpeaking={isSpeaking}
+            isGeneratingAudio={isGeneratingAudio}
             ttsUnavailable={ttsUnavailable}
             onReplayAudio={handleReplayAudio}
             onStopAudio={handleStopAudio}

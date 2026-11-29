@@ -64,6 +64,10 @@ export function findVoiceForLanguage(language: LanguageCode): SpeechSynthesisVoi
   return prefixMatch ?? null;
 }
 
+export function hasSpeechVoiceForLanguage(language: LanguageCode): boolean {
+  return findVoiceForLanguage(language) !== null;
+}
+
 export function stopSpeaking(): void {
   if (isSpeechSynthesisSupported()) window.speechSynthesis.cancel();
 }
@@ -85,7 +89,9 @@ export function speakText({ text, language, onStart, onEnd, onUnavailable }: Spe
   const voices = window.speechSynthesis.getVoices();
   const matchedVoice = findVoiceForLanguage(language);
 
-  if (voices.length > 0 && !matchedVoice) {
+  // Do not let the browser silently substitute its default (often English)
+  // when no voice matching the selected language is installed.
+  if (!matchedVoice) {
     onUnavailable?.();
     return false;
   }
@@ -98,7 +104,10 @@ export function speakText({ text, language, onStart, onEnd, onUnavailable }: Spe
   utterance.pitch = 1.0;
   utterance.onstart = () => onStart?.();
   utterance.onend = () => onEnd?.();
-  utterance.onerror = () => onEnd?.();
+  utterance.onerror = () => {
+    onEnd?.();
+    onUnavailable?.();
+  };
   window.speechSynthesis.speak(utterance);
   return true;
 }

@@ -2,6 +2,7 @@ import {
   AlertTriangle,
   CheckCircle2,
   Info,
+  LoaderCircle,
   PhoneCall,
   RotateCcw,
   ShieldAlert,
@@ -16,6 +17,7 @@ interface ResultViewProps {
   analyzedMessage: string;
   ui: UIStrings;
   isSpeaking: boolean;
+  isGeneratingAudio: boolean;
   ttsUnavailable: boolean;
   onReplayAudio: () => void;
   onStopAudio: () => void;
@@ -52,6 +54,7 @@ export function ResultView({
   analyzedMessage,
   ui,
   isSpeaking,
+  isGeneratingAudio,
   ttsUnavailable,
   onReplayAudio,
   onStopAudio,
@@ -103,6 +106,13 @@ export function ResultView({
           </button>
         )}
       </div>
+
+      {isGeneratingAudio && (
+        <p role="status" className="flex items-center gap-2 text-sm font-medium text-[#57534e]">
+          <LoaderCircle className="h-4 w-4 animate-spin" aria-hidden="true" />
+          {ui.ttsGenerating}
+        </p>
+      )}
 
       {ttsUnavailable && (
         <div

@@ -91,7 +91,7 @@ SunoSahi/
    - **Fake Bank KYC & OTP Request** → Expect **HIGH RISK**
    - **Suspicious UPI Collect Request** → Expect **HIGH RISK**
    - **Fake Prize Demanding Processing Fee** → Expect **HIGH RISK**
-   - **Courier Delivery with Suspicious Link** → Expect **SUSPICIOUS**
+   - **Courier Delivery with Suspicious Link** → Expect **HIGH RISK** (shortened link, urgency, and sender impersonation)
    - **Normal Bank Transaction Alert** → Expect **No Obvious Warning Signs Detected**
 4. Tap **Check Message** to view the 3-section result, reasons, and listen using **Aawaz Mein Sunein / Listen to Result**.
 5. Test the **Emergency Help** section at the bottom, including saving a family contact and clicking **I Already Shared an OTP or Sent Money**.

@@ -42,6 +42,7 @@ export interface UIStrings {
   riskBadges: Record<RiskLevel, string>;
   replayAudio: string;
   stopAudio: string;
+  ttsGenerating: string;
   ttsUnavailable: string;
   checkAnother: string;
   callForHelp: string;
@@ -101,7 +102,8 @@ export const UI_STRINGS: Record<LanguageCode, UIStrings> = {
     },
     replayAudio: 'Aawaz Mein Sunein',
     stopAudio: 'Aawaz Rokein',
-    ttsUnavailable: 'Is device par is bhasha ki aawaz uplabdh nahi hai. Kripya upar likhi salah dhyan se padhein.',
+    ttsGenerating: 'Aawaz taiyar ho rahi hai…',
+    ttsUnavailable: 'Aawaz abhi nahi chal paayi. Upar di gayi likhit salah padhein.',
     checkAnother: 'Doosra Message Check Karein',
     callForHelp: 'Madad Ke Liye Call Karein',
     guidanceDisclaimer: 'Dhyan dein: Yeh jaanch sirf aapki madad aur margdarshan ke liye hai, kisi baat ki 100% guarantee nahi hai. Shak ho toh apne bank ya parivaar se poochein.',
@@ -163,7 +165,8 @@ export const UI_STRINGS: Record<LanguageCode, UIStrings> = {
     },
     replayAudio: 'ಧ್ವನಿಯಲ್ಲಿ ಕೇಳಿ',
     stopAudio: 'ಧ್ವನಿ ನಿಲ್ಲಿಸಿ',
-    ttsUnavailable: 'ಈ ಸಾಧನದಲ್ಲಿ ಈ ಭಾಷೆಯ ಧ್ವನಿ ಲಭ್ಯವಿಲ್ಲ. ದಯವಿಟ್ಟು ಮೇಲಿನ ಸಲಹೆಯನ್ನು ಓದಿರಿ.',
+    ttsGenerating: 'ಧ್ವನಿ ಸಿದ್ಧವಾಗುತ್ತಿದೆ…',
+    ttsUnavailable: 'ಈಗ ಧ್ವನಿ ಪ್ಲೇ ಆಗಲಿಲ್ಲ. ಮೇಲಿನ ಸಲಹೆಯನ್ನು ಓದಿರಿ.',
     checkAnother: 'ಮತ್ತೊಂದು ಸಂದೇಶ ಪರಿಶೀಲಿಸಿ',
     callForHelp: 'ಸಹಾಯಕ್ಕಾಗಿ ಕರೆ ಮಾಡಿ',
     guidanceDisclaimer: 'ಗಮನಿಸಿ: ಈ ಪರಿಶೀಲನೆಯು ನಿಮ್ಮ ಮಾರ್ಗದರ್ಶನಕ್ಕಾಗಿ ಮಾತ್ರ, 100% ಖಾತರಿಯಲ್ಲ. ಅನುಮಾನವಿದ್ದರೆ ಬ್ಯಾಂಕ್ ಅಥವಾ ಕುಟುಂಬದವರನ್ನು ಕೇಳಿ.',
@@ -225,7 +228,8 @@ export const UI_STRINGS: Record<LanguageCode, UIStrings> = {
     },
     replayAudio: 'Listen to Result',
     stopAudio: 'Stop Audio',
-    ttsUnavailable: 'Spoken audio for this language is not available on this device. Please read the written guidance above.',
+    ttsGenerating: 'Preparing audio…',
+    ttsUnavailable: 'Audio could not be played right now. Please read the written guidance above.',
     checkAnother: 'Check Another Message',
     callForHelp: 'Call for Help',
     guidanceDisclaimer: 'Please note: This check provides safety guidance, not a guarantee. When in doubt, verify with your bank or a trusted family member.',
@@ -287,7 +291,8 @@ export const UI_STRINGS: Record<LanguageCode, UIStrings> = {
     },
     replayAudio: 'ஒலியில் கேளுங்கள்',
     stopAudio: 'ஒலியை நிறுத்து',
-    ttsUnavailable: 'இந்தச் சாதனத்தில் இந்த மொழிக்கான குரல் இல்லை. மேலே உள்ள எழுத்து வழிகாட்டுதலைப் படிக்கவும்.',
+    ttsGenerating: 'குரல் தயாராகிறது…',
+    ttsUnavailable: 'இப்போது ஒலியை இயக்க முடியவில்லை. மேலே உள்ள எழுத்து வழிகாட்டுதலைப் படிக்கவும்.',
     checkAnother: 'மற்றொரு செய்தியைச் சரிபார்',
     callForHelp: 'உதவிக்கு அழைக்கவும்',
     guidanceDisclaimer: 'கவனிக்கவும்: இந்தப் பரிசோதனை வழிகாட்டுதலுக்கு மட்டுமே, 100% உத்தரவாதம் அல்ல. சந்தேகம் இருந்தால் வங்கி அல்லது குடும்பத்தினரிடம் கேட்கவும்.',
@@ -349,7 +354,8 @@ export const UI_STRINGS: Record<LanguageCode, UIStrings> = {
     },
     replayAudio: 'వాయిస్‌లో వినండి',
     stopAudio: 'వాయిస్ ఆపండి',
-    ttsUnavailable: 'ఈ పరికరంలో ఈ భాష వాయిస్ అందుబాటులో లేదు. దయచేసి పైన ఉన్న సూచనలను చదవండి.',
+    ttsGenerating: 'వాయిస్ సిద్ధమవుతోంది…',
+    ttsUnavailable: 'ఇప్పుడు ఆడియో ప్లే కాలేదు. దయచేసి పైన ఉన్న సూచనలను చదవండి.',
     checkAnother: 'మరొక సందేశాన్ని తనిఖీ చేయండి',
     callForHelp: 'సహాయం కోసం కాల్ చేయండి',
     guidanceDisclaimer: 'గమనిక: ఈ తనిఖీ మీ మార్గదర్శకత్వం కోసం మాత్రమే, 100% హామీ కాదు. సందేహం ఉంటే మీ బ్యాంక్ లేదా కుటుంబ సభ్యులను అడగండి.',

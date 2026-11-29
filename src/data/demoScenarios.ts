@@ -55,7 +55,7 @@ export const DEMO_SCENARIOS: DemoScenario[] = [
     },
     message:
       'India Post: Your parcel could not be delivered due to incomplete address. Update your address within 24 hours at https://bit.ly/3xParcelUpdate or it will be returned.',
-    expectedRisk: 'suspicious',
+    expectedRisk: 'high',
   },
   {
     id: 'normal-bank-alert',
