@@ -17,6 +17,20 @@ const mimeTypes = {
 const handleTts = createTtsHandler();
 
 createServer(async (req, res) => {
+  if (req.url?.split('?')[0] === '/health') {
+    if (req.method !== 'GET' && req.method !== 'HEAD') {
+      res.writeHead(405, { Allow: 'GET, HEAD' }).end();
+      return;
+    }
+    res.writeHead(200, {
+      'Content-Type': 'application/json; charset=utf-8',
+      'Cache-Control': 'no-store',
+      'X-Content-Type-Options': 'nosniff',
+    });
+    res.end(req.method === 'HEAD' ? undefined : JSON.stringify({ status: 'ok' }));
+    return;
+  }
+
   if (await handleTts(req, res)) return;
   if (req.method !== 'GET' && req.method !== 'HEAD') {
     res.writeHead(405, { Allow: 'GET, HEAD' }).end();
