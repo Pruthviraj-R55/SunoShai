@@ -321,6 +321,39 @@ function buildMeaning(
     return msgs[lang];
   }
 
+  if (ids.has('otp_request')) {
+    const msgs: Record<LanguageCode, string> = {
+      hi: 'Yeh sandesh aapse OTP maangta hai. OTP share karne se koi aapke account tak pahunch sakta hai ya aapke naam par transaction kar sakta hai.',
+      kn: 'ಈ ಸಂದೇಶವು ನಿಮ್ಮ OTP ಕೇಳುತ್ತದೆ. OTP ಹಂಚಿಕೊಂಡರೆ ಯಾರಾದರೂ ನಿಮ್ಮ ಖಾತೆಯನ್ನು ಪ್ರವೇಶಿಸಬಹುದು ಅಥವಾ ನಿಮ್ಮ ಹೆಸರಿನಲ್ಲಿ ವಹಿವಾಟು ಮಾಡಬಹುದು.',
+      en: 'This message asks you to share an OTP. Sharing it can let someone access your account or approve transactions in your name.',
+      ta: 'இந்தச் செய்தி OTP பகிரச் சொல்கிறது. OTP-ஐ பகிர்ந்தால் யாராவது உங்கள் கணக்கை அணுகவோ உங்கள் பெயரில் பணப்பரிவர்த்தனை செய்யவோ முடியும்.',
+      te: 'ఈ సందేశం OTP పంచుకోమని అడుగుతోంది. దాన్ని పంచుకుంటే ఎవరో మీ ఖాతాలోకి ప్రవేశించవచ్చు లేదా మీ పేరుతో లావాదేవీలు చేయవచ్చు.',
+    };
+    return msgs[lang];
+  }
+
+  if (ids.has('account_block_threat')) {
+    const msgs: Record<LanguageCode, string> = {
+      hi: 'Yeh sandesh aapke account ya service band karne ki dhamki deta hai.',
+      kn: 'ಈ ಸಂದೇಶವು ನಿಮ್ಮ ಖಾತೆ ಅಥವಾ ಸೇವೆಯನ್ನು ನಿಲ್ಲಿಸುವುದಾಗಿ ಬೆದರಿಸುತ್ತದೆ.',
+      en: 'This message threatens to block your account or stop a service.',
+      ta: 'இந்தச் செய்தி உங்கள் கணக்கை முடக்குவதாக அல்லது சேவையை நிறுத்துவதாக மிரட்டுகிறது.',
+      te: 'ఈ సందేశం మీ ఖాతాను బ్లాక్ చేస్తామని లేదా సేవను నిలిపేస్తామని బెదిరిస్తోంది.',
+    };
+    return msgs[lang];
+  }
+
+  if (ids.has('kyc_threat')) {
+    const msgs: Record<LanguageCode, string> = {
+      hi: 'Yeh sandesh aapse KYC, PAN ya Aadhaar ki jaankari update karne ko kehta hai.',
+      kn: 'ಈ ಸಂದೇಶವು KYC, PAN ಅಥವಾ ಆಧಾರ್ ಮಾಹಿತಿಯನ್ನು ಅಪ್‌ಡೇಟ್ ಮಾಡಲು ಕೇಳುತ್ತದೆ.',
+      en: 'This message asks you to update KYC, PAN, or Aadhaar information.',
+      ta: 'இந்தச் செய்தி KYC, PAN அல்லது ஆதார் விவரங்களைப் புதுப்பிக்கச் சொல்கிறது.',
+      te: 'ఈ సందేశం KYC, PAN లేదా ఆధార్ వివరాలను అప్‌డేట్ చేయమని అడుగుతోంది.',
+    };
+    return msgs[lang];
+  }
+
   if (ids.has('prize_lottery') || ids.has('pay_to_receive')) {
     const msgs: Record<LanguageCode, string> = {
       hi: 'Koi aapko nakli inam ya lottery ka lalach dekar aapse paise ya jaankari lene ki koshish kar raha hai.',
@@ -343,29 +376,70 @@ function buildMeaning(
     return msgs[lang];
   }
 
-  if (ids.has('kyc_threat') || ids.has('account_block_threat') || ids.has('otp_request')) {
+  const fallback: Record<LanguageCode, string> = {
+    hi: 'Is sandesh mein yeh sanket mile: {signs}.',
+    kn: 'ಈ ಸಂದೇಶದಲ್ಲಿ ಈ ಸೂಚನೆಗಳು ಕಂಡುಬಂದಿವೆ: {signs}.',
+    en: 'This message contains these warning signs: {signs}.',
+    ta: 'இந்தச் செய்தியில் இந்த எச்சரிக்கை அறிகுறிகள் உள்ளன: {signs}.',
+    te: 'ఈ సందేశంలో ఈ హెచ్చరిక సంకేతాలు ఉన్నాయి: {signs}.',
+  };
+  return fallback[lang].replace('{signs}', matched.map((indicator) => indicator.label).join(', '));
+}
+
+function saysOtpWasShared(message: string): boolean {
+  if (/\b(?:not|never|haven't|have not|didn't|did not)\b.{0,35}\b(?:shared|gave|told|provided|sent)\b.{0,35}\b(?:my\s+)?(?:bank\s+)?otp\b|\b(?:my\s+)?(?:bank\s+)?otp\b.{0,35}\b(?:not|never)\s+(?:shared|given|told|provided|sent)\b/i.test(message) ||
+    /\botp\b.{0,35}\b(?:nahi|nahin)\b.{0,20}\b(?:diya|bataya|share kiya)\b|\b(?:nahi|nahin)\b.{0,25}\botp\b.{0,20}\b(?:diya|bataya|share kiya)\b/i.test(message)) return false;
+
+  return /\b(?:i|we)\s+(?:have\s+)?(?:already\s+)?(?:shared|gave|told|provided|sent)\b.{0,40}\b(?:my\s+)?(?:bank\s+)?otp\b|\botp\b.{0,40}\b(?:shared|gave|told|provided|sent)\b/i.test(message) ||
+    /\bmaine\b.{0,40}\botp\b.{0,30}\b(?:de\s*diya|bata\s*diya|share\s*kiya)\b|\b(?:otp|ओटीपी)\b.{0,30}(?:दे दिया|बता दिया|शेयर कर दिया)/i.test(message) ||
+    /(?:OTP).{0,30}(?:ಹೇಳಿದೆ|ಕೊಟ್ಟೆ|ಹಂಚಿದೆ)|(?:ಹೇಳಿದೆ|ಕೊಟ್ಟೆ|ಹಂಚಿದೆ).{0,30}OTP/i.test(message) ||
+    /(?:OTP).{0,30}(?:சொன்னேன்|கொடுத்தேன்|பகிர்ந்தேன்)|(?:சொன்னேன்|கொடுத்தேன்|பகிர்ந்தேன்).{0,30}OTP/i.test(message) ||
+    /(?:OTP).{0,30}(?:చెప్పాను|ఇచ్చాను|పంచుకున్నాను)|(?:చెప్పాను|ఇచ్చాను|పంచుకున్నాను).{0,30}OTP/i.test(message);
+}
+
+function saysMoneyWasTransferred(message: string): boolean {
+  return /\b(?:i|we)\s+(?:have\s+)?(?:already\s+)?(?:sent|transferred|paid)\s+(?:the\s+)?(?:money|amount|payment)\b|\b(?:money|payment)\s+(?:has\s+been\s+)?(?:sent|transferred|paid)\b|\b(?:i|we)\s+(?:have\s+)?(?:already\s+)?(?:sent|transferred|paid)\s+(?:₹|rs\.?|inr)\s*[\d,.]+/i.test(message) ||
+    /\bmaine\b.{0,35}\b(?:paise|rakam)\b.{0,20}\b(?:bhej|transfer|pay|de)\w*/i.test(message) ||
+    /ನಾನು.{0,30}(?:ಹಣ|ಮೊತ್ತ).{0,20}(?:ಕಳುಹಿ|ವರ್ಗಾಯಿಸಿ|ಪಾವತಿ)/i.test(message) ||
+    /நான்.{0,30}(?:பணம்|தொகை).{0,20}(?:அனுப்பி|மாற்றி|செலுத்தி)/i.test(message) ||
+    /నేను.{0,30}(?:డబ్బు|మొత్తం).{0,20}(?:పంపి|బదిలీ|చెల్లించి)/i.test(message);
+}
+
+function buildAction(riskLevel: RiskLevel, matched: MatchedIndicator[], lang: LanguageCode, message: string): string {
+  const ids = new Set(matched.map((m) => m.id));
+
+  if (saysMoneyWasTransferred(message)) {
     const msgs: Record<LanguageCode, string> = {
-      hi: 'Koi aapse bank ya zaroori seva band hone ka dar dikhakar jaankari update karne ya OTP dene ke liye keh raha hai.',
-      kn: 'ನಿಮ್ಮ ಬ್ಯಾಂಕ್ ಖಾತೆ ಅಥವಾ ಸೇವೆ ನಿಲ್ಲುತ್ತದೆ ಎಂದು ಭಯಪಡಿಸಿ ಯಾರೋ ನಿಮ್ಮಿಂದ ಮಾಹಿತಿ ಅಥವಾ OTP ಕೇಳುತ್ತಿದ್ದಾರೆ.',
-      en: 'Someone is trying to scare you about your bank account or service being blocked so you share your details or OTP.',
-      ta: 'உங்கள் வங்கிக் கணக்கு அல்லது சேவை முடக்கப்படும் எனப் பயமுறுத்தி விவரங்கள் அல்லது OTP கேட்கிறார்கள்.',
-      te: 'మీ బ్యాంక్ ఖాతా లేదా సేవ బ్లాక్ అవుతుందని భయపెట్టి వివరాలు అప్‌డేట్ చేయమని లేదా OTP చెప్పమని అడుగుతున్నారు.',
+      hi: 'Paise transfer ho gaye hain to abhi apne bank ke official number par call karein aur 1930 par report karein. Transaction ki jaankari sambhal kar rakhein.',
+      kn: 'ಹಣ ವರ್ಗಾವಣೆಯಾಗಿದ್ದರೆ ತಕ್ಷಣ ನಿಮ್ಮ ಬ್ಯಾಂಕಿನ ಅಧಿಕೃತ ಸಂಖ್ಯೆಗೆ ಕರೆ ಮಾಡಿ ಮತ್ತು 1930ಕ್ಕೆ ವರದಿ ಮಾಡಿ. ವಹಿವಾಟಿನ ವಿವರಗಳನ್ನು ಉಳಿಸಿಕೊಳ್ಳಿ.',
+      en: 'If you transferred money, call your bank using its official number and report it to 1930 now. Keep the transaction details.',
+      ta: 'பணம் அனுப்பியிருந்தால் உடனே வங்கியின் அதிகாரப்பூர்வ எண்ணை அழைத்து 1930-ல் புகாரளிக்கவும். பரிவர்த்தனை விவரங்களை வைத்திருங்கள்.',
+      te: 'మీరు డబ్బు బదిలీ చేసి ఉంటే వెంటనే బ్యాంక్ అధికారిక నంబర్‌కు కాల్ చేసి 1930కు ఫిర్యాదు చేయండి. లావాదేవీ వివరాలను భద్రపరచండి.',
     };
     return msgs[lang];
   }
 
-  const fallback: Record<LanguageCode, string> = {
-    hi: 'Is message mein kuch sandehjanak baatein hain, jaise anjaan link ya turant kaam karne ka dabav.',
-    kn: 'ಈ ಸಂದೇಶದಲ್ಲಿ ಅಪರಿಚಿತ ಲಿಂಕ್ ಅಥವಾ ತಕ್ಷಣ ಕ್ರಮ ಕೈಗೊಳ್ಳುವ ಒತ್ತಡದಂತಹ ಅನುಮಾನಾಸ್ಪದ ಅಂಶಗಳಿವೆ.',
-    en: 'This message contains suspicious elements such as an unfamiliar link or pressure to act quickly.',
-    ta: 'இந்தச் செய்தியில் தெரியாத இணைப்பு அல்லது உடனே செயல்படச் சொல்லும் அழுத்தம் போன்ற சந்தேக அறிகுறிகள் உள்ளன.',
-    te: 'ఈ సందేశంలో తెలియని లింక్ లేదా వెంటనే చేయాలనే ఒత్తిడి వంటి అనుమానాస్పద అంశాలు ఉన్నాయి.',
-  };
-  return fallback[lang];
-}
+  if (ids.has('otp_request')) {
+    if (saysOtpWasShared(message)) {
+      const msgs: Record<LanguageCode, string> = {
+        hi: 'Agar aapne OTP share kar diya hai, abhi apne bank ke official number par call karke account surakshit karwayein. 1930 par bhi turant report karein.',
+        kn: 'ನೀವು OTP ಹಂಚಿಕೊಂಡಿದ್ದರೆ ತಕ್ಷಣ ಬ್ಯಾಂಕಿನ ಅಧಿಕೃತ ಸಂಖ್ಯೆಗೆ ಕರೆ ಮಾಡಿ ಖಾತೆಯನ್ನು ಸುರಕ್ಷಿತಗೊಳಿಸಿ. 1930ಕ್ಕೂ ಕೂಡಲೇ ವರದಿ ಮಾಡಿ.',
+        en: 'If you already shared the OTP, call your bank’s official number now to secure your account and report it to 1930 right away.',
+        ta: 'OTP-ஐ ஏற்கனவே பகிர்ந்திருந்தால், கணக்கைப் பாதுகாக்க உடனே வங்கியின் அதிகாரப்பூர்வ எண்ணை அழைத்து 1930-ல் புகாரளிக்கவும்.',
+        te: 'మీరు ఇప్పటికే OTP పంచుకుంటే, ఖాతాను సురక్షితం చేయడానికి వెంటనే బ్యాంక్ అధికారిక నంబర్‌కు కాల్ చేసి 1930కు ఫిర్యాదు చేయండి.',
+      };
+      return msgs[lang];
+    }
 
-function buildAction(riskLevel: RiskLevel, matched: MatchedIndicator[], lang: LanguageCode): string {
-  const ids = new Set(matched.map((m) => m.id));
+    const msgs: Record<LanguageCode, string> = {
+      hi: 'OTP kisi ko na batayein. Isse koi aapke account tak pahunch sakta hai ya transaction kar sakta hai. Bank se sirf official number par khud sampark karein.',
+      kn: 'OTP ಅನ್ನು ಯಾರಿಗೂ ಹೇಳಬೇಡಿ. ಇದರಿಂದ ಯಾರಾದರೂ ನಿಮ್ಮ ಖಾತೆ ಪ್ರವೇಶಿಸಬಹುದು ಅಥವಾ ವಹಿವಾಟು ಮಾಡಬಹುದು. ಬ್ಯಾಂಕನ್ನು ಅದರ ಅಧಿಕೃತ ಸಂಖ್ಯೆಯಲ್ಲೇ ಸಂಪರ್ಕಿಸಿ.',
+      en: 'Do not share the OTP. It can let someone access your account or make transactions. Contact your bank yourself using its official number.',
+      ta: 'OTP-ஐ யாரிடமும் பகிர வேண்டாம். அது உங்கள் கணக்கை அணுகவோ பரிவர்த்தனை செய்யவோ உதவலாம். வங்கியின் அதிகாரப்பூர்வ எண்ணை நீங்களே அழைத்து சரிபார்க்கவும்.',
+      te: 'OTPని ఎవరికీ చెప్పకండి. దానితో ఎవరో మీ ఖాతాలోకి వెళ్లవచ్చు లేదా లావాదేవీలు చేయవచ్చు. బ్యాంక్ అధికారిక నంబర్‌కు మీరే కాల్ చేసి నిర్ధారించుకోండి.',
+    };
+    return msgs[lang];
+  }
 
   if (riskLevel === 'none_detected') {
     const msgs: Record<LanguageCode, string> = {
@@ -402,21 +476,21 @@ function buildAction(riskLevel: RiskLevel, matched: MatchedIndicator[], lang: La
 
   if (riskLevel === 'high') {
     const msgs: Record<LanguageCode, string> = {
-      hi: 'Link par click mat kijiye. OTP, PIN ya paise bilkul mat bhejiye. Apne bank ke official number par sampark kijiye.',
-      kn: 'ಲಿಂಕ್ ಮೇಲೆ ಕ್ಲಿಕ್ ಮಾಡಬೇಡಿ. OTP, PIN ಅಥವಾ ಹಣವನ್ನು ಕಳುಹಿಸಬೇಡಿ. ನಿಮ್ಮ ಬ್ಯಾಂಕಿನ ಅಧಿಕೃತ ಸಂಖ್ಯೆಗೆ ಕರೆ ಮಾಡಿ.',
-      en: 'Do not click the link, do not share any OTP or PIN, and do not send money. Contact your bank using its official number.',
-      ta: 'இணைப்பைத் தட்டாதீர்கள். OTP, PIN அல்லது பணம் எதையும் அனுப்பாதீர்கள். உங்கள் வங்கியின் அதிகாரப்பூர்வ எண்ணைத் தொடர்பு கொள்ளுங்கள்.',
-      te: 'లింక్‌పై క్లిక్ చేయకండి. OTP, PIN లేదా డబ్బు పంపకండి. మీ బ్యాంక్ అధికారిక నంబర్‌ను సంప్రదించండి.',
+      hi: 'OTP, PIN ya paise bilkul na bhejein. Apne bank ke official number par khud sampark karke message ki jaanch karein.',
+      kn: 'OTP, PIN ಅಥವಾ ಹಣವನ್ನು ಹಂಚಬೇಡಿ. ಬ್ಯಾಂಕಿನ ಅಧಿಕೃತ ಸಂಖ್ಯೆಗೆ ನೀವೇ ಕರೆ ಮಾಡಿ ಸಂದೇಶವನ್ನು ಪರಿಶೀಲಿಸಿ.',
+      en: 'Do not share an OTP or PIN, or send money. Check the message by contacting your bank using its official number.',
+      ta: 'OTP, PIN அல்லது பணத்தைப் பகிர வேண்டாம். வங்கியின் அதிகாரப்பூர்வ எண்ணை நீங்களே அழைத்து செய்தியைச் சரிபார்க்கவும்.',
+      te: 'OTP, PIN లేదా డబ్బు పంచకండి. బ్యాంక్ అధికారిక నంబర్‌కు మీరే కాల్ చేసి సందేశాన్ని తనిఖీ చేయండి.',
     };
     return msgs[lang];
   }
 
   const msgs: Record<LanguageCode, string> = {
-    hi: 'Is link par click mat kijiye. Pehle official app ya website par jakar ya parivaar ke kisi sadasya se poochkar hi aage badhein.',
-    kn: 'ಈ ಲಿಂಕ್ ಮೇಲೆ ಕ್ಲಿಕ್ ಮಾಡಬೇಡಿ. ಮೊದಲು ಅಧಿಕೃತ ಆ್ಯಪ್ ಅಥವಾ ವೆಬ್‌ಸೈಟ್‌ನಲ್ಲಿ ಪರಿಶೀಲಿಸಿ ಅಥವಾ ಕುಟುಂಬದವರನ್ನು ಕೇಳಿ.',
-    en: 'Do not tap the link. Verify directly through the official website/app or ask a trusted family member before doing anything.',
-    ta: 'இந்த இணைப்பைத் தட்டாதீர்கள். அதிகாரப்பூர்வ இணையதளம்/செயலியில் சரிபார்க்கவும் அல்லது குடும்பத்தினரிடம் கேட்கவும்.',
-    te: 'ఈ లింక్‌పై క్లిక్ చేయకండి. ముందుగా అధికారిక యాప్ లేదా వెబ్‌సైట్‌లో తనిఖీ చేయండి లేదా కుటుంబ సభ్యులను అడగండి.',
+    hi: 'Aage badhne se pehle official app ya website par khud jaanch karein, ya parivaar ke kisi bharosemand sadasya se poochein.',
+    kn: 'ಮುಂದುವರಿಯುವ ಮೊದಲು ಅಧಿಕೃತ ಆ್ಯಪ್ ಅಥವಾ ವೆಬ್‌ಸೈಟ್‌ನಲ್ಲಿ ಪರಿಶೀಲಿಸಿ ಅಥವಾ ಕುಟುಂಬದ ನಂಬಿಕೆಯ ವ್ಯಕ್ತಿಯನ್ನು ಕೇಳಿ.',
+    en: 'Before taking action, verify through the official website/app or ask a trusted family member.',
+    ta: 'செயல்படுவதற்கு முன் அதிகாரப்பூர்வ இணையதளம்/செயலியில் சரிபார்க்கவும் அல்லது நம்பகமான குடும்பத்தினரிடம் கேட்கவும்.',
+    te: 'చర్య తీసుకునే ముందు అధికారిక యాప్ లేదా వెబ్‌సైట్‌లో తనిఖీ చేయండి లేదా నమ్మకమైన కుటుంబ సభ్యుడిని అడగండి.',
   };
   return msgs[lang];
 }
@@ -501,7 +575,7 @@ export function analyzeMessageOffline(rawMessage: string, language: LanguageCode
     warningSigns = noSigns[language];
   }
 
-  const action = buildAction(riskLevel, matchedIndicators, language);
+  const action = buildAction(riskLevel, matchedIndicators, language, message);
   const reasons = matchedIndicators.length > 0 ? matchedIndicators.map((m) => m.label) : warningSigns;
   const speechText = buildSpeechText(riskLevel, meaning, warningSigns, action, language);
 
