@@ -1,0 +1,40 @@
+@import "tailwindcss";
+
+@layer base {
+  :root {
+    --bg-ivory: #faf8f3;
+    --surface-card: #ffffff;
+    --surface-warm: #f3efe6;
+    --brand-forest: #1b4332;
+    --brand-forest-hover: #143326;
+    --brand-forest-soft: #e8f0ec;
+    --text-primary: #1a1f1c;
+    --text-secondary: #434d47;
+    --border-soft: #d9d3c5;
+  }
+
+  html {
+    font-family: 'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, 'Noto Sans',
+      'Noto Sans Devanagari', 'Noto Sans Kannada', 'Noto Sans Tamil', 'Noto Sans Telugu',
+      sans-serif;
+    background-color: var(--bg-ivory);
+    color: var(--text-primary);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+    background-color: var(--bg-ivory);
+    font-size: 20px;
+    line-height: 1.55;
+  }
+
+  button:focus-visible,
+  textarea:focus-visible,
+  input:focus-visible,
+  a:focus-visible {
+    outline: 3px solid #1b4332;
+    outline-offset: 2px;
+  }
+}
