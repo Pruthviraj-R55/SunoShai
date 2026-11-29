@@ -86,7 +86,6 @@ export function speakText({ text, language, onStart, onEnd, onUnavailable }: Spe
     return false;
   }
 
-  const voices = window.speechSynthesis.getVoices();
   const matchedVoice = findVoiceForLanguage(language);
 
   // Do not let the browser silently substitute its default (often English)

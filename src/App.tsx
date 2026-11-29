@@ -84,13 +84,15 @@ export function App() {
     }
     return () => {
       recognitionRef.current?.abort();
-      handleStopAudio();
+      cloudRequestRef.current?.abort();
+      audioRef.current?.pause();
+      if (audioUrlRef.current) URL.revokeObjectURL(audioUrlRef.current);
+      stopSpeaking();
     };
   }, []);
 
   const handleLanguageChange = async (newLang: LanguageCode) => {
-    stopSpeaking();
-    setIsSpeaking(false);
+    handleStopAudio();
     setTtsUnavailable(false);
     setLanguage(newLang);
     if (result && analyzedMessage) {
@@ -168,8 +170,7 @@ export function App() {
       recognitionRef.current?.stop();
       setIsListening(false);
     }
-    stopSpeaking();
-    setIsSpeaking(false);
+    handleStopAudio();
     setTtsUnavailable(false);
     setInputError('');
     setIsAnalyzing(true);
@@ -261,14 +262,20 @@ export function App() {
       return;
     }
 
+    let cloudFallbackStarted = false;
+    const startCloudFallback = () => {
+      if (cloudFallbackStarted) return;
+      cloudFallbackStarted = true;
+      void playCloudAudio(result.speechText, language);
+    };
     const started = speakText({
       text: result.speechText,
       language,
       onStart: () => setIsSpeaking(true),
       onEnd: () => setIsSpeaking(false),
-      onUnavailable: () => void playCloudAudio(result.speechText, language),
+      onUnavailable: startCloudFallback,
     });
-    if (!started) void playCloudAudio(result.speechText, language);
+    if (!started) startCloudFallback();
   };
 
   const handleStopAudio = () => {
@@ -277,8 +284,7 @@ export function App() {
   };
 
   const handleCheckAnother = () => {
-    stopSpeaking();
-    setIsSpeaking(false);
+    handleStopAudio();
     setIsGeneratingAudio(false);
     setTtsUnavailable(false);
     setResult(null);

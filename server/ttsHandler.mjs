@@ -52,18 +52,32 @@ function rateLimited(req) {
 }
 
 async function readJson(req) {
-  let size = 0;
-  const chunks = [];
-  for await (const chunk of req) {
-    size += chunk.length;
-    if (size > MAX_BODY_BYTES) throw new Error('body_too_large');
-    chunks.push(chunk);
-  }
-  try {
-    return JSON.parse(Buffer.concat(chunks).toString('utf8'));
-  } catch {
-    throw new Error('invalid_json');
-  }
+  return new Promise((resolve, reject) => {
+    let size = 0;
+    let oversized = false;
+    const chunks = [];
+    req.on('data', (chunk) => {
+      size += chunk.length;
+      if (size > MAX_BODY_BYTES) {
+        oversized = true;
+        chunks.length = 0;
+        return;
+      }
+      if (!oversized) chunks.push(chunk);
+    });
+    req.on('end', () => {
+      if (oversized) {
+        reject(new Error('body_too_large'));
+        return;
+      }
+      try {
+        resolve(JSON.parse(Buffer.concat(chunks).toString('utf8')));
+      } catch {
+        reject(new Error('invalid_json'));
+      }
+    });
+    req.on('error', reject);
+  });
 }
 
 export function createTtsHandler({ env = process.env, fetchImpl = fetch } = {}) {

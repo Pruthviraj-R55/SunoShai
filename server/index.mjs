@@ -23,8 +23,14 @@ createServer(async (req, res) => {
     return;
   }
 
-  const pathname = new URL(req.url || '/', 'http://localhost').pathname;
-  let file = resolve(root, `.${decodeURIComponent(pathname)}`);
+  let pathname;
+  try {
+    pathname = decodeURIComponent(new URL(req.url || '/', 'http://localhost').pathname);
+  } catch {
+    res.writeHead(400).end();
+    return;
+  }
+  let file = resolve(root, `.${pathname}`);
   if (file !== root && !file.startsWith(`${root}${sep}`)) {
     res.writeHead(400).end();
     return;

@@ -13,9 +13,9 @@ SunoSahi is a voice-first digital safety companion designed for elderly Indians 
   3. **Aapko kya karna chahiye** — One clear, practical safety action.
 - **Transparent Risk Classification:** Classifies messages as **High Risk**, **Suspicious**, or **No Obvious Warning Signs Detected** (never falsely claiming a message is "guaranteed safe"), with visible reasons.
 - **Multilingual Support (5 Languages):** Hindi, Kannada, English, Tamil, and Telugu — with native explanations and `localStorage` persistence.
-- **Voice Input & Spoken Output:** Uses the browser Web Speech API (`SpeechRecognition`) for voice typing and `SpeechSynthesis` for reading results aloud, with honest fallbacks when browser support or voices are unavailable.
+- **Voice Input & Spoken Output:** Uses the browser Web Speech API (`SpeechRecognition`) for voice typing and a matching installed browser voice for spoken results. If no matching voice is available, the translated written guidance stays visible with a fallback message. An optional server-side Azure TTS integration is present but has not been verified with live credentials.
 - **Emergency Support:** One-tap `tel:1930` National Cybercrime Helpline, locally saved trusted family contact with one-tap calling, and an urgent 4-step response flow if an OTP was already shared or money was sent.
-- **Zero Secrets Required:** Works out of the box without any API keys, `.env` files, or backend database.
+- **No paid service required:** Scam analysis, language switching, microphone input, browser speech, and written guidance work without cloud credentials. Azure TTS is optional and disabled unless server credentials are supplied.
 
 ## Technology Stack
 
@@ -23,9 +23,10 @@ SunoSahi is a voice-first digital safety companion designed for elderly Indians 
 - Vite 6
 - Tailwind CSS v4
 - Lucide React Icons
-- Browser Web Speech API (`SpeechRecognition` & `SpeechSynthesis`)
+- Browser Web Speech API (`SpeechRecognition` & matching `SpeechSynthesis` voices)
+- Azure AI Speech Neural TTS (optional, server-side REST proxy)
 - `localStorage` for language and family contact preferences
-- Docker + Docker Compose (Nginx serving the production build on port 3000)
+- Node.js 22 + Docker Compose (production frontend and TTS endpoint on port 3000)
 
 ## Local Installation
 
@@ -34,24 +35,26 @@ npm install
 npm run dev
 ```
 
-Open `http://localhost:3000` in your browser.
+Open `http://localhost:3000` in your browser. No `.env` file or cloud account is required.
 
 To run the production build locally:
 
 ```bash
 npm run build
-npm run preview
+npm start
 ```
 
 ## Docker Installation
 
-No `.env` file or API key is required.
+No `.env` file, API key, cloud account, subscription, or billing setup is required to start or use the app. Docker Compose passes empty Azure settings when they are not configured.
 
 ```bash
 docker compose up --build
 ```
 
 Open `http://localhost:3000` in your browser.
+
+Azure TTS is an optional integration for developers who choose to configure it. Its server-only variables are `AZURE_SPEECH_KEY` and `AZURE_SPEECH_REGION`; they are not needed for the hackathon prototype. Cloud audio has not been tested with real credentials, and the app does not claim verified cloud voice support. Browser speech is used only when an installed voice matches the selected language; otherwise the app keeps the translated analysis on screen and displays a helpful message. Requests are limited to 3,000 characters and 20 per IP per minute when the optional endpoint is configured.
 
 ## Project Structure
 
@@ -70,12 +73,16 @@ SunoSahi/
 │   │   ├── scamAnalyzer.ts      # Deterministic multi-indicator offline rules engine
 │   │   └── speechService.ts     # Web Speech API recognition & synthesis helpers
 │   ├── types/
-│   │   └── sunosahi.ts          # Shared TypeScript interfaces
+│   │   └── index.ts             # Shared TypeScript interfaces
 │   ├── App.tsx                  # Main application state & home/result views
 │   ├── index.css                # Warm ivory & forest green accessible theme
 │   └── main.tsx                 # React entry point
 ├── Dockerfile
 ├── docker-compose.yml
+├── server/
+│   ├── index.mjs                # Production static app and API server
+│   ├── ttsHandler.mjs           # Validated Azure TTS proxy
+│   └── ttsHandler.test.mjs      # TTS endpoint tests
 ├── .dockerignore
 ├── .env.example
 ├── .gitignore
@@ -99,5 +106,11 @@ SunoSahi/
 ## Current Limitations
 
 - **Browser Voice APIs:** `SpeechRecognition` is primarily supported in Chromium-based browsers (Chrome, Edge) over HTTPS or `localhost`, and may not be available in Firefox or some mobile webviews.
-- **Device TTS Voices:** `SpeechSynthesis` availability for Indian regional languages (Kannada, Tamil, Telugu, Hindi) depends on the voices installed on the user's operating system/browser; when unavailable, SunoSahi displays the written guidance and informs the user.
+- **Device TTS voices:** Browser speech depends on matching voices installed on the device. If a selected-language voice is missing or fails, translated text remains available; Azure cloud audio is optional and not verified with real credentials.
 - **Rule-Based Scope:** The offline engine uses deterministic pattern matching rather than an LLM, so highly novel scam phrasing without known indicators may be classified conservatively; users are always reminded that the result is guidance, not a guarantee.
+
+## Verification
+
+Run `npm test` for the TTS proxy checks and `npm run build` for the production frontend. `docker compose build` verifies the container image. A real cloud audio test additionally requires valid Azure credentials in `.env`.
+
+The proxy tests use mocked audio and do not verify live Azure speech. No cloud setup is needed to test the core app.
