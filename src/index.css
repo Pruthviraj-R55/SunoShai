@@ -2,39 +2,34 @@
 
 @layer base {
   :root {
-    --bg-ivory: #faf8f3;
+    --bg-ivory: #faf7f0;
     --surface-card: #ffffff;
-    --surface-warm: #f3efe6;
-    --brand-forest: #1b4332;
-    --brand-forest-hover: #143326;
-    --brand-forest-soft: #e8f0ec;
-    --text-primary: #1a1f1c;
-    --text-secondary: #434d47;
-    --border-soft: #d9d3c5;
+    --surface-soft: #f2ede2;
+    --brand-forest: #1b4d3e;
+    --brand-forest-hover: #143b2f;
+    --brand-forest-soft: #e6f0ec;
+    --warning-saffron: #b45309;
+    --warning-bg: #fef3c7;
+    --danger-crimson: #991b1b;
+    --danger-bg: #fee2e2;
+    --text-primary: #1c1917;
+    --text-secondary: #44403c;
+    --border-warm: #d6cfc2;
   }
 
   html {
-    font-family: 'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, 'Noto Sans',
-      'Noto Sans Devanagari', 'Noto Sans Kannada', 'Noto Sans Tamil', 'Noto Sans Telugu',
-      sans-serif;
+    font-size: 16px;
     background-color: var(--bg-ivory);
     color: var(--text-primary);
-    -webkit-font-smoothing: antialiased;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans Devanagari", "Noto Sans Kannada", "Noto Sans Tamil", "Noto Sans Telugu", sans-serif;
   }
 
   body {
     margin: 0;
     min-height: 100vh;
     background-color: var(--bg-ivory);
-    font-size: 20px;
+    color: var(--text-primary);
     line-height: 1.55;
-  }
-
-  button:focus-visible,
-  textarea:focus-visible,
-  input:focus-visible,
-  a:focus-visible {
-    outline: 3px solid #1b4332;
-    outline-offset: 2px;
+    -webkit-font-smoothing: antialiased;
   }
 }

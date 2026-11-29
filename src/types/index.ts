@@ -1,8 +1,8 @@
 export type LanguageCode = 'hi' | 'kn' | 'en' | 'ta' | 'te';
 
-export type RiskLevel = 'high' | 'suspicious' | 'no_obvious_warnings';
+export type RiskLevel = 'high' | 'suspicious' | 'none_detected';
 
-export type WarningIndicatorId =
+export type IndicatorId =
   | 'otp_request'
   | 'pin_cvv_password'
   | 'kyc_threat'
@@ -15,24 +15,33 @@ export type WarningIndicatorId =
   | 'pay_to_receive'
   | 'authority_impersonation';
 
-export interface AnalysisResult {
+export interface MatchedIndicator {
+  id: IndicatorId;
+  weight: number;
+  label: string;
+}
+
+export interface ScamAnalysisResult {
   riskLevel: RiskLevel;
   score: number;
-  matchedIndicators: WarningIndicatorId[];
   meaning: string;
   warningSigns: string[];
   action: string;
-  isOfflineResult: boolean;
+  reasons: string[];
+  matchedIndicators: MatchedIndicator[];
+  speechText: string;
+  analyzedAt: string;
+  engine: 'offline-rules' | 'ai-fallback';
 }
 
-export interface AnalysisService {
-  analyzeMessage(message: string, language: LanguageCode): Promise<AnalysisResult>;
+export interface ScamAnalysisService {
+  analyzeMessage(message: string, language: LanguageCode): Promise<ScamAnalysisResult>;
 }
 
 export interface DemoScenario {
   id: string;
-  title: Record<LanguageCode, string>;
-  category: Record<LanguageCode, string>;
+  category: string;
+  titles: Record<LanguageCode, string>;
   message: string;
   expectedRisk: RiskLevel;
 }

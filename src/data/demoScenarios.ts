@@ -1,104 +1,74 @@
-import { DemoScenario } from '../types';
+import type { DemoScenario } from '../types/sunosahi';
 
 export const DEMO_SCENARIOS: DemoScenario[] = [
   {
-    id: 'fake-bank-kyc-otp',
-    title: {
+    id: 'bank-kyc-otp',
+    category: 'KYC + OTP',
+    titles: {
+      hi: 'Bank KYC aur OTP ki dhamki',
+      kn: 'ಬ್ಯಾಂಕ್ KYC ಮತ್ತು OTP ಬೆದರಿಕೆ',
       en: 'Fake Bank KYC & OTP Request',
-      hi: 'नकली बैंक KYC और OTP की मांग',
-      kn: 'ನಕಲಿ ಬ್ಯಾಂಕ್ KYC ಮತ್ತು OTP ಕೇಳುವಿಕೆ',
-      ta: 'போலி வங்கி KYC மற்றும் OTP கோரிக்கை',
-      te: 'నకిలీ బ్యాంక్ KYC మరియు OTP అభ్యర్థన'
-    },
-    category: {
-      en: 'Bank Impersonation',
-      hi: 'बैंक के नाम पर धोखाधड़ी',
-      kn: 'ಬ್ಯಾಂಕ್ ಹೆಸರಿನಲ್ಲಿ ವಂಚನೆ',
-      ta: 'வங்கி ஆள்மாறாட்டம்',
-      te: 'బ్యాంక్ పేరుతో మోసం'
+      ta: 'போலி வங்கி KYC & OTP மிரட்டல்',
+      te: 'నకిలీ బ్యాంక్ KYC & OTP బెదిరింపు',
     },
     message:
-      'Your bank account will be blocked today. Update your KYC immediately using this link http://kyc-update-bank.xyz and share your OTP.',
-    expectedRisk: 'high'
+      'Your bank account will be blocked today. Update your KYC immediately using this link http://sbi-kyc-verify.in and share your OTP with our officer.',
+    expectedRisk: 'high',
   },
   {
-    id: 'suspicious-upi-collect',
-    title: {
+    id: 'upi-collect',
+    category: 'UPI Collect',
+    titles: {
+      hi: 'UPI se paise lene ka jhansa',
+      kn: 'UPI ಹಣ ಸ್ವೀಕರಿಸುವ ಮೋಸ',
       en: 'Suspicious UPI Collect Request',
-      hi: 'संदिग्ध UPI पेमेंट रिक्वेस्ट',
-      kn: 'ಸಂಶಯಾಸ್ಪದ UPI ಹಣ ಪಡೆಯುವ ವಿನಂತಿ',
-      ta: 'சந்தேகத்திற்கிடமான UPI பணம் கோரிக்கை',
-      te: 'అనుమానాస్పద UPI డబ్బు అభ్యర్థన'
-    },
-    category: {
-      en: 'UPI Scam',
-      hi: 'UPI धोखाधड़ी',
-      kn: 'UPI ವಂಚನೆ',
-      ta: 'UPI மோசடி',
-      te: 'UPI మోసం'
+      ta: 'சந்தேகத்திற்குரிய UPI பணம் பெறும் கோரிக்கை',
+      te: 'అనుమానాస్పద UPI కలెక్ట్ రిక్వెస్ట్',
     },
     message:
-      'You have received a cashback of Rs. 2,500. Approve the UPI collect request and enter your UPI PIN to receive the money in your bank account.',
-    expectedRisk: 'high'
+      'You have received Rs. 4,500 cashback on PhonePe. Accept the UPI collect request and enter your UPI PIN now to receive the money in your account.',
+    expectedRisk: 'high',
   },
   {
-    id: 'fake-prize-fee',
-    title: {
+    id: 'lottery-fee',
+    category: 'Prize / Fee',
+    titles: {
+      hi: 'Lottery inam aur processing fee',
+      kn: 'ಲಾಟರಿ ಬಹುಮಾನ ಮತ್ತು ಶುಲ್ಕ ವಂಚನೆ',
       en: 'Fake Prize Demanding Processing Fee',
-      hi: 'इनाम के नाम पर प्रोसेसिंग फीस की मांग',
-      kn: 'ಬಹುಮಾನದ ಹೆಸರಿನಲ್ಲಿ ಶುಲ್ಕ ಕೇಳುವಿಕೆ',
-      ta: 'பரிசுக்காக கட்டணம் கேட்கும் மோசடி',
-      te: 'బహుమతి పేరుతో ఫీజు అడిగే మోసం'
-    },
-    category: {
-      en: 'Lottery / Prize Scam',
-      hi: 'लॉटरी / इनाम धोखाधड़ी',
-      kn: 'ಲಾಟರಿ / ಬಹುಮಾನ ವಂಚನೆ',
-      ta: 'லாட்டரி / பரிசு மோசடி',
-      te: 'లాటరీ / బహుమతి మోసం'
+      ta: 'பரிசு மற்றும் கட்டண மோசடி',
+      te: 'నకిలీ లాటరీ బహుమతి & ఫీజు మోసం',
     },
     message:
-      'Congratulations! You won Rs. 5,00,000 in the KBC Lucky Draw. Pay Rs. 1,500 processing fee urgently today to claim your prize money.',
-    expectedRisk: 'high'
+      'Congratulations! Your mobile number won Rs. 25,00,000 in KBC lucky draw. Pay Rs. 2,500 processing fee urgently to claim your prize today.',
+    expectedRisk: 'high',
   },
   {
-    id: 'courier-suspicious-link',
-    title: {
-      en: 'Courier Delivery with Suspicious Link',
-      hi: 'कूरियर डिलीवरी और संदिग्ध लिंक',
+    id: 'courier-link',
+    category: 'Courier Link',
+    titles: {
+      hi: 'Courier delivery aur anjaan link',
       kn: 'ಕೊರಿಯರ್ ಡೆಲಿವರಿ ಮತ್ತು ಅನುಮಾನಾಸ್ಪದ ಲಿಂಕ್',
-      ta: 'கூரியர் டெலிவரி மற்றும் சந்தேக லிங்க்',
-      te: 'కొరియర్ డెలివరీ మరియు అనుమానాస్పద లింక్'
-    },
-    category: {
-      en: 'Delivery Link Scam',
-      hi: 'फर्जी डिलीवरी लिंक',
-      kn: 'ನಕಲಿ ಡೆಲಿವರಿ ಲಿಂಕ್',
-      ta: 'போலி டெலிவரி லிங்க்',
-      te: 'నకిలీ డెలివరీ లింక్'
+      en: 'Courier Delivery with Suspicious Link',
+      ta: 'கூரியர் டெலிவரி மற்றும் சந்தேக இணைப்பு',
+      te: 'కొరియర్ డెలివరీ & అనుమానాస్పద లింక్',
     },
     message:
-      'Your parcel could not be delivered due to incomplete address. Click this link https://bit.ly/parcel-track-99 immediately to update address and avoid return.',
-    expectedRisk: 'suspicious'
+      'India Post: Your parcel could not be delivered due to incomplete address. Update your address within 24 hours at https://bit.ly/3xParcelUpdate or it will be returned.',
+    expectedRisk: 'suspicious',
   },
   {
     id: 'normal-bank-alert',
-    title: {
-      en: 'Normal Bank Transaction Alert',
-      hi: 'सामान्य बैंक लेनदेन की सूचना',
+    category: 'Normal Alert',
+    titles: {
+      hi: 'Aam bank transaction sandesh',
       kn: 'ಸಾಮಾನ್ಯ ಬ್ಯಾಂಕ್ ವಹಿವಾಟು ಸಂದೇಶ',
-      ta: 'சாதாரண வங்கி பரிவர்த்தனை தகவல்',
-      te: 'సాధారణ బ్యాంక్ లావాదేవీ సందేశం'
-    },
-    category: {
-      en: 'Routine Alert',
-      hi: 'सामान्य अलर्ट',
-      kn: 'ಸಾಮಾನ್ಯ ಸೂಚನೆ',
-      ta: 'வழக்கமான தகவல்',
-      te: 'సాధారణ అలర్ట్'
+      en: 'Normal Bank Transaction Alert',
+      ta: 'சாதாரண வங்கி பரிவர்த்தனை செய்தி',
+      te: 'సాధారణ బ్యాంక్ లావాదేవీ సందేశం',
     },
     message:
-      'Rs. 450.00 debited from A/c XX4821 on 29-Nov-26 via UPI Ref 633412890. Available balance Rs. 18,240.50. Never share OTP or PIN with anyone.',
-    expectedRisk: 'no_obvious_warnings'
-  }
+      'Dear Customer, Rs. 500.00 has been debited from your A/c XX4321 at Apollo Pharmacy on 29-11-2026. Available balance is Rs. 14,250.00.',
+    expectedRisk: 'none_detected',
+  },
 ];
