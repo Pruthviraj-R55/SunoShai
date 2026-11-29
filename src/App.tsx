@@ -6,6 +6,7 @@ import { ResultView } from './components/ResultView';
 import { DEMO_SCENARIOS } from './data/demoScenarios';
 import { UI_STRINGS } from './data/translations';
 import { scamAnalysisService } from './services/analysisService';
+import { createSpeechResultHandler } from './services/speechTranscript.mjs';
 import {
   getSpeechLangTag,
   getSpeechRecognitionConstructor,
@@ -54,8 +55,10 @@ export function App() {
   const [inputError, setInputError] = useState('');
 
   const [isListening, setIsListening] = useState(false);
-  const [micNotice, setMicNotice] = useState<'none' | 'unavailable' | 'denied' | 'no-speech'>('none');
+  const [micNotice, setMicNotice] = useState<'none' | 'unavailable' | 'denied' | 'no-speech' | 'recognition-error'>('none');
   const recognitionRef = useRef<SpeechRecognitionInstance | null>(null);
+  const recognitionHadTranscriptRef = useRef(false);
+  const recognitionHadErrorRef = useRef(false);
 
   const [isSpeaking, setIsSpeaking] = useState(false);
   const [isGeneratingAudio, setIsGeneratingAudio] = useState(false);
@@ -84,6 +87,7 @@ export function App() {
     }
     return () => {
       recognitionRef.current?.abort();
+      recognitionRef.current = null;
       cloudRequestRef.current?.abort();
       audioRef.current?.pause();
       if (audioUrlRef.current) URL.revokeObjectURL(audioUrlRef.current);
@@ -104,7 +108,6 @@ export function App() {
   const handleToggleListening = () => {
     if (isListening) {
       recognitionRef.current?.stop();
-      setIsListening(false);
       return;
     }
 
@@ -121,39 +124,46 @@ export function App() {
       const recognition = new RecognitionCtor();
       recognition.lang = getSpeechLangTag(language);
       recognition.interimResults = true;
-      recognition.continuous = false;
+      recognition.continuous = true;
       recognition.maxAlternatives = 1;
 
       const baseText = messageText.trim();
-
-      recognition.onresult = (event: { resultIndex: number; results: { length: number; [index: number]: { isFinal: boolean; [altIndex: number]: { transcript: string } } } }) => {
-        let transcript = '';
-        for (let i = 0; i < event.results.length; i++) {
-          transcript += event.results[i][0].transcript;
-        }
-        const combined = baseText ? `${baseText} ${transcript}`.trim() : transcript.trim();
-        setMessageText(combined);
-      };
+      recognitionHadTranscriptRef.current = false;
+      recognitionHadErrorRef.current = false;
+      recognition.onresult = createSpeechResultHandler(baseText, (transcribedText) => {
+        recognitionHadTranscriptRef.current = true;
+        setMessageText(transcribedText);
+        setInputError('');
+      });
 
       recognition.onerror = (event: { error: string }) => {
+        if (recognitionRef.current !== recognition) return;
+        recognitionRef.current = null;
+        recognitionHadErrorRef.current = true;
         setIsListening(false);
         if (event.error === 'not-allowed' || event.error === 'service-not-allowed') {
           setMicNotice('denied');
         } else if (event.error === 'no-speech') {
           setMicNotice('no-speech');
-        } else {
-          setMicNotice('unavailable');
+        } else if (event.error !== 'aborted') {
+          setMicNotice('recognition-error');
         }
       };
 
       recognition.onend = () => {
+        if (recognitionRef.current !== recognition) return;
+        recognitionRef.current = null;
         setIsListening(false);
+        if (!recognitionHadTranscriptRef.current && !recognitionHadErrorRef.current) {
+          setMicNotice('no-speech');
+        }
       };
 
       recognitionRef.current = recognition;
       recognition.start();
       setIsListening(true);
     } catch {
+      recognitionRef.current = null;
       setIsListening(false);
       setMicNotice('unavailable');
     }
@@ -388,6 +398,15 @@ export function App() {
                     className="w-full rounded-xl border border-[#d6cfc2] bg-[#faf7f0] p-4 text-lg text-[#44403c]"
                   >
                     {ui.micNoSpeech}
+                  </div>
+                )}
+
+                {micNotice === 'recognition-error' && (
+                  <div
+                    role="alert"
+                    className="w-full rounded-xl border border-[#b45309] bg-[#fffbeb] p-4 text-lg text-[#78350f]"
+                  >
+                    {ui.micRecognitionError}
                   </div>
                 )}
               </div>

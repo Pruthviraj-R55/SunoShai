@@ -25,6 +25,7 @@ export interface UIStrings {
   micUnavailableBody: string;
   micPermissionDenied: string;
   micNoSpeech: string;
+  micRecognitionError: string;
   inputLabel: string;
   inputPlaceholder: string;
   clearText: string;
@@ -77,6 +78,7 @@ export const UI_STRINGS: Record<LanguageCode, UIStrings> = {
     micUnavailableBody: 'Koi baat nahi. Aap neeche diye gaye box mein message paste ya type kar sakte hain.',
     micPermissionDenied: 'Microphone ki anumati nahi mili. Kripya browser settings mein mic allow karein ya neeche message paste karein.',
     micNoSpeech: 'Aawaz sunai nahi di. Phir se koshish karein ya message type karein.',
+    micRecognitionError: 'Aawaz pehchaan nahi paayi. Microphone check karke phir koshish karein, ya message type karein.',
     inputLabel: 'Sandehjanak message (SMS, WhatsApp ya call ki baat):',
     inputPlaceholder: 'Yahan message paste karein ya mic dabakar bolein...',
     clearText: 'Saaf Karein',
@@ -140,6 +142,7 @@ export const UI_STRINGS: Record<LanguageCode, UIStrings> = {
     micUnavailableBody: 'ಚಿಂತಿಸಬೇಡಿ. ಕೆಳಗಿನ ಪೆಟ್ಟಿಗೆಯಲ್ಲಿ ಸಂದೇಶವನ್ನು ಪೇಸ್ಟ್ ಅಥವಾ ಟೈಪ್ ಮಾಡಬಹುದು.',
     micPermissionDenied: 'ಮೈಕ್ರೊಫೋನ್ ಅನುಮತಿ ನಿರಾಕರಿಸಲಾಗಿದೆ. ದಯವಿಟ್ಟು ಬ್ರೌಸರ್ ಸೆಟ್ಟಿಂಗ್‌ಗಳಲ್ಲಿ ಅನುಮತಿ ನೀಡಿ ಅಥವಾ ಕೆಳಗೆ ಸಂದೇಶವನ್ನು ಟೈಪ್ ಮಾಡಿ.',
     micNoSpeech: 'ಧ್ವನಿ ಕೇಳಿಸಲಿಲ್ಲ. ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ ಅಥವಾ ಸಂದೇಶವನ್ನು ಟೈಪ್ ಮಾಡಿ.',
+    micRecognitionError: 'ಧ್ವನಿಯನ್ನು ಗುರುತಿಸಲಾಗಲಿಲ್ಲ. ಮೈಕ್ರೊಫೋನ್ ಪರಿಶೀಲಿಸಿ ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ ಅಥವಾ ಸಂದೇಶವನ್ನು ಟೈಪ್ ಮಾಡಿ.',
     inputLabel: 'ಅನುಮಾನಾಸ್ಪದ ಸಂದೇಶ (SMS, WhatsApp ಅಥವಾ ಕರೆ ವಿವರ):',
     inputPlaceholder: 'ಇಲ್ಲಿ ಸಂದೇಶವನ್ನು ಪೇಸ್ಟ್ ಮಾಡಿ ಅಥವಾ ಮೈಕ್ ಒತ್ತಿ ಮಾತನಾಡಿ...',
     clearText: 'ಅಳಿಸಿ',
@@ -203,6 +206,7 @@ export const UI_STRINGS: Record<LanguageCode, UIStrings> = {
     micUnavailableBody: 'No problem. You can paste or type the suspicious message in the box below.',
     micPermissionDenied: 'Microphone permission was denied. Please allow mic access in browser settings or paste the message below.',
     micNoSpeech: 'No speech was heard. Please try again or type the message.',
+    micRecognitionError: 'Speech recognition could not start. Check your microphone and try again, or type the message.',
     inputLabel: 'Suspicious message (SMS, WhatsApp, or what a caller said):',
     inputPlaceholder: 'Paste the message here or tap the microphone to speak...',
     clearText: 'Clear',
@@ -266,6 +270,7 @@ export const UI_STRINGS: Record<LanguageCode, UIStrings> = {
     micUnavailableBody: 'கவலை வேண்டாம். கீழே உள்ள பெட்டியில் செய்தியை ஒட்டலாம் அல்லது தட்டச்சு செய்யலாம்.',
     micPermissionDenied: 'மைக்ரோஃபோன் அனுமதி மறுக்கப்பட்டது. உலாவி அமைப்புகளில் அனுமதி அளிக்கவும் அல்லது கீழே செய்தியை ஒட்டவும்.',
     micNoSpeech: 'குரல் கேட்கவில்லை. மீண்டும் முயற்சிக்கவும் அல்லது தட்டச்சு செய்யவும்.',
+    micRecognitionError: 'குரலை அடையாளம் காண முடியவில்லை. மைக்ரோஃபோனைச் சரிபார்த்து மீண்டும் முயற்சிக்கவும் அல்லது தட்டச்சு செய்யவும்.',
     inputLabel: 'சந்தேகத்திற்குரிய செய்தி (SMS, WhatsApp அல்லது அழைப்பு தகவல்):',
     inputPlaceholder: 'இங்கே செய்தியை ஒட்டவும் அல்லது மைக்கை அழுத்திப் பேசவும்...',
     clearText: 'அழி',
@@ -329,6 +334,7 @@ export const UI_STRINGS: Record<LanguageCode, UIStrings> = {
     micUnavailableBody: 'పర్వాలేదు. కింది బాక్స్‌లో సందేశాన్ని పేస్ట్ చేయవచ్చు లేదా టైప్ చేయవచ్చు.',
     micPermissionDenied: 'మైక్రోఫోన్ అనుమతి నిరాకరించబడింది. దయచేసి బ్రౌజర్ సెట్టింగ్‌లలో అనుమతి ఇవ్వండి లేదా కింద టైప్ చేయండి.',
     micNoSpeech: 'మాట వినిపించలేదు. మళ్లీ ప్రయత్నించండి లేదా టైప్ చేయండి.',
+    micRecognitionError: 'మాటను గుర్తించలేకపోయింది. మైక్రోఫోన్‌ను తనిఖీ చేసి మళ్లీ ప్రయత్నించండి లేదా టైప్ చేయండి.',
     inputLabel: 'అనుమానాస్పద సందేశం (SMS, WhatsApp లేదా కాల్ వివరాలు):',
     inputPlaceholder: 'ఇక్కడ సందేశాన్ని పేస్ట్ చేయండి లేదా మైక్ నొక్కి మాట్లాడండి...',
     clearText: 'తుడువు',
