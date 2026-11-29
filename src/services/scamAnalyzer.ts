@@ -4,7 +4,7 @@ import type {
   MatchedIndicator,
   RiskLevel,
   ScamAnalysisResult,
-} from '../types/sunosahi';
+} from '../types';
 
 interface PatternRule {
   id: IndicatorId;
@@ -145,7 +145,7 @@ const PATTERN_RULES: PatternRule[] = [
       kn: 'ಲಿಂಕ್ ಅಥವಾ ಫೋನ್ ಮೂಲಕ KYC ಅಪ್‌ಡೇಟ್ ಮಾಡುವ ನೆಪ.',
       en: 'Pressuring you to update KYC, PAN, or Aadhaar via a link or message.',
       ta: 'இணைப்பு மூலம் KYC, PAN அல்லது ஆதார் புதுப்பிக்கச் சொல்லி அழுத்தம் கொடுப்பது.',
-      te: 'లింక్ లేదా మెసేజ్ ద్వారా KYC, PAN లేదా ఆధార్ అప్‌డేట్ చేయమని ఒత్తిடி చేయడం.',
+      te: 'లింక్ లేదా మెసేజ్ ద్వారా KYC, PAN లేదా ఆధార్ అప్‌డేట్ చేయమని ఒత్తిడి చేయడం.',
     },
   },
   {
@@ -168,7 +168,7 @@ const PATTERN_RULES: PatternRule[] = [
       kn: 'ಅಪರಿಚಿತ ಲಿಂಕ್ ಒತ್ತಲು ಹೇಳುವುದು — ಇದು ನಕಲಿ ವೆಬ್‌ಸೈಟ್‌ಗೆ ಕರೆದೊಯ್ಯಬಹುದು.',
       en: 'Pressuring you to tap an unfamiliar or shortened link — it may lead to a fake website.',
       ta: 'தெரியாத இணைப்பைத் தட்டச் சொல்வது — அது போலி இணையதளத்திற்கு அழைத்துச் செல்லலாம்.',
-      te: 'తెలియని లింక్‌పై క్లిక్ చేయమని చెప్పడం — అది నకిలీ వెబ్‌সাইట్‌కు తీసుకెళ్లవచ్చు.',
+      te: 'తెలియని లింక్‌పై క్లిక్ చేయమని చెప్పడం — అది నకిలీ వెబ్‌సైట్‌కు తీసుకెళ్లవచ్చు.',
     },
   },
   {
@@ -232,7 +232,7 @@ const PATTERN_RULES: PatternRule[] = [
     warningSigns: {
       hi: 'Sochne ka samay na dekar turant aaj hi karne ka dabav.',
       kn: 'ಯೋಚಿಸಲು ಸಮಯ ನೀಡದೆ ಇಂದೇ ತಕ್ಷಣ ಮಾಡುವಂತೆ ಒತ್ತಡ ಹೇರುವುದು.',
-      en: 'Creating artificial urgency (“today”, “immediately”) so you do not stop to verify.',
+      en: 'Creating artificial urgency ("today", "immediately") so you do not stop to verify.',
       ta: 'யோசிக்க நேரம் கொடுக்காமல் உடனே செய்யச் சொல்லி அவசரப்படுத்துவது.',
       te: 'ఆలోచించే సమయం ఇవ్వకుండా ఇప్పుడే చేయాలని ఒత్తిడి చేయడం.',
     },
@@ -270,7 +270,11 @@ function determineRiskLevel(matched: MatchedIndicator[], totalScore: number): Ri
   if (
     hasRemoteApp ||
     (hasCredentialAsk && matched.length >= 2) ||
-    (hasUpiCollect && (ids.has('urgent_payment') || ids.has('prize_lottery') || ids.has('pin_cvv_password') || totalScore >= 4)) ||
+    (hasUpiCollect &&
+      (ids.has('urgent_payment') ||
+        ids.has('prize_lottery') ||
+        ids.has('pin_cvv_password') ||
+        totalScore >= 4)) ||
     (hasPayToReceive && (ids.has('prize_lottery') || ids.has('urgent_payment'))) ||
     totalScore >= 5 ||
     matched.length >= 3
@@ -278,19 +282,12 @@ function determineRiskLevel(matched: MatchedIndicator[], totalScore: number): Ri
     return 'high';
   }
 
-  // Single credential ask alone is still high risk for elderly users
-  if (hasCredentialAsk) {
-    return 'high';
-  }
+  if (hasCredentialAsk) return 'high';
 
-  // Single authority impersonation alone (e.g. a normal bank debit SMS) should not trigger suspicious
-  if (matched.length === 1 && ids.has('authority_impersonation')) {
-    return 'none_detected';
-  }
+  // Single authority impersonation alone (normal bank debit SMS) = no warning
+  if (matched.length === 1 && ids.has('authority_impersonation')) return 'none_detected';
 
-  if (totalScore >= 2 || matched.length >= 2) {
-    return 'suspicious';
-  }
+  if (totalScore >= 2 || matched.length >= 2) return 'suspicious';
 
   return 'none_detected';
 }
@@ -298,7 +295,7 @@ function determineRiskLevel(matched: MatchedIndicator[], totalScore: number): Ri
 function buildMeaning(
   riskLevel: RiskLevel,
   matched: MatchedIndicator[],
-  lang: LanguageCode
+  lang: LanguageCode,
 ): string {
   const ids = new Set(matched.map((m) => m.id));
 
@@ -367,11 +364,7 @@ function buildMeaning(
   return fallback[lang];
 }
 
-function buildAction(
-  riskLevel: RiskLevel,
-  matched: MatchedIndicator[],
-  lang: LanguageCode
-): string {
+function buildAction(riskLevel: RiskLevel, matched: MatchedIndicator[], lang: LanguageCode): string {
   const ids = new Set(matched.map((m) => m.id));
 
   if (riskLevel === 'none_detected') {
@@ -418,7 +411,6 @@ function buildAction(
     return msgs[lang];
   }
 
-  // Suspicious
   const msgs: Record<LanguageCode, string> = {
     hi: 'Is link par click mat kijiye. Pehle official app ya website par jakar ya parivaar ke kisi sadasya se poochkar hi aage badhein.',
     kn: 'ಈ ಲಿಂಕ್ ಮೇಲೆ ಕ್ಲಿಕ್ ಮಾಡಬೇಡಿ. ಮೊದಲು ಅಧಿಕೃತ ಆ್ಯಪ್ ಅಥವಾ ವೆಬ್‌ಸೈಟ್‌ನಲ್ಲಿ ಪರಿಶೀಲಿಸಿ ಅಥವಾ ಕುಟುಂಬದವರನ್ನು ಕೇಳಿ.',
@@ -434,9 +426,8 @@ function buildSpeechText(
   meaning: string,
   warningSigns: string[],
   action: string,
-  lang: LanguageCode
+  lang: LanguageCode,
 ): string {
-  // For Hindi, use Devanagari for natural hi-IN SpeechSynthesis pronunciation
   if (lang === 'hi') {
     const riskHindi =
       riskLevel === 'high'
@@ -444,12 +435,10 @@ function buildSpeechText(
         : riskLevel === 'suspicious'
           ? 'सावधान: यह संदेश संदेहजनक है।'
           : 'इस संदेश में कोई सीधा खतरा नहीं दिखा।';
-    return `${riskHindi} इसका मतलब: ${meaning} ${
-      warningSigns.length > 0 ? `खतरे के संकेत: ${warningSigns.join(' ')}` : ''
-    } आपको क्या करना चाहिए: ${action}`;
+    return `${riskHindi} इसका मतलब: ${meaning} ${warningSigns.length > 0 ? `खतरे के संकेत: ${warningSigns.join(' ')}` : ''} आपको क्या करना चाहिए: ${action}`;
   }
 
-  const riskPrefix: Record<Exclude<RiskLevel, never>, Record<Exclude<LanguageCode, 'hi'>, string>> = {
+  const riskPrefix: Record<RiskLevel, Record<Exclude<LanguageCode, 'hi'>, string>> = {
     high: {
       kn: 'ಎಚ್ಚರಿಕೆ: ಇದು ಹೆಚ್ಚು ಅಪಾಯಕಾರಿ ಸಂದೇಶ.',
       en: 'Warning: High risk detected.',
@@ -474,21 +463,16 @@ function buildSpeechText(
   return `${riskPrefix[riskLevel][lang]} ${meaning} ${signsPart} ${action}`.trim();
 }
 
-export function analyzeMessageOffline(
-  rawMessage: string,
-  language: LanguageCode
-): ScamAnalysisResult {
+export function analyzeMessageOffline(rawMessage: string, language: LanguageCode): ScamAnalysisResult {
   const message = rawMessage.trim();
   const matchedRules: PatternRule[] = [];
 
   for (const rule of PATTERN_RULES) {
-    const isMatch = rule.patterns.some((regex) => regex.test(message));
-    if (isMatch) {
+    if (rule.patterns.some((regex) => regex.test(message))) {
       matchedRules.push(rule);
     }
   }
 
-  // Sort by highest severity weight first
   matchedRules.sort((a, b) => b.weight - a.weight);
 
   const totalScore = matchedRules.reduce((sum, rule) => sum + rule.weight, 0);
@@ -501,7 +485,6 @@ export function analyzeMessageOffline(
   const riskLevel = determineRiskLevel(matchedIndicators, totalScore);
   const meaning = buildMeaning(riskLevel, matchedIndicators, language);
 
-  // Up to 3 specific warning signs
   let warningSigns = matchedRules
     .filter((r) => !(riskLevel === 'none_detected' && r.id === 'authority_impersonation'))
     .slice(0, 3)
@@ -519,12 +502,7 @@ export function analyzeMessageOffline(
   }
 
   const action = buildAction(riskLevel, matchedIndicators, language);
-
-  const reasons =
-    matchedIndicators.length > 0
-      ? matchedIndicators.map((m) => m.label)
-      : warningSigns;
-
+  const reasons = matchedIndicators.length > 0 ? matchedIndicators.map((m) => m.label) : warningSigns;
   const speechText = buildSpeechText(riskLevel, meaning, warningSigns, action, language);
 
   return {

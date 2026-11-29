@@ -1,181 +1,189 @@
 import {
-  AlertOctagon,
   AlertTriangle,
   CheckCircle2,
+  Info,
   PhoneCall,
   RotateCcw,
   ShieldAlert,
+  Square,
   Volume2,
-  Square
 } from 'lucide-react';
-import { UIStrings } from '../i18n/translations';
-import { AnalysisResult, RiskLevel } from '../types';
+import type { UIStrings } from '../data/translations';
+import type { RiskLevel, ScamAnalysisResult } from '../types';
 
 interface ResultViewProps {
-  message: string;
-  result: AnalysisResult;
-  strings: UIStrings;
+  result: ScamAnalysisResult;
+  analyzedMessage: string;
+  ui: UIStrings;
   isSpeaking: boolean;
-  isVoiceAvailable: boolean;
+  ttsUnavailable: boolean;
   onReplayAudio: () => void;
   onStopAudio: () => void;
   onCheckAnother: () => void;
+  onCallForHelp: () => void;
 }
 
-function getRiskBannerStyle(riskLevel: RiskLevel) {
-  switch (riskLevel) {
-    case 'high':
-      return {
-        container: 'border-[#991B1B] bg-[#FEF2F2] text-[#7F1D1D]',
-        badge: 'bg-[#991B1B] text-white',
-        Icon: AlertOctagon
-      };
-    case 'suspicious':
-      return {
-        container: 'border-[#B45309] bg-[#FEF3C7] text-[#78350F]',
-        badge: 'bg-[#B45309] text-white',
-        Icon: AlertTriangle
-      };
-    case 'no_obvious_warnings':
-      return {
-        container: 'border-[#1B4332] bg-[#E8F0EC] text-[#1B4332]',
-        badge: 'bg-[#1B4332] text-white',
-        Icon: CheckCircle2
-      };
-  }
-}
+const RISK_STYLES: Record<
+  RiskLevel,
+  { container: string; badge: string; heading: string; Icon: typeof ShieldAlert }
+> = {
+  high: {
+    container: 'border-2 border-[#991b1b] bg-[#fef2f2]',
+    badge: 'bg-[#991b1b] text-white',
+    heading: 'text-[#7f1d1d]',
+    Icon: ShieldAlert,
+  },
+  suspicious: {
+    container: 'border-2 border-[#b45309] bg-[#fffbeb]',
+    badge: 'bg-[#b45309] text-white',
+    heading: 'text-[#92400e]',
+    Icon: AlertTriangle,
+  },
+  none_detected: {
+    container: 'border-2 border-[#1b4d3e] bg-[#f0f7f4]',
+    badge: 'bg-[#1b4d3e] text-white',
+    heading: 'text-[#1b4d3e]',
+    Icon: Info,
+  },
+};
 
 export function ResultView({
-  message,
   result,
-  strings,
+  analyzedMessage,
+  ui,
   isSpeaking,
-  isVoiceAvailable,
+  ttsUnavailable,
   onReplayAudio,
   onStopAudio,
-  onCheckAnother
+  onCheckAnother,
+  onCallForHelp,
 }: ResultViewProps) {
-  const { container, badge, Icon } = getRiskBannerStyle(result.riskLevel);
-  const riskLabel =
-    result.riskLevel === 'high'
-      ? strings.riskHigh
-      : result.riskLevel === 'suspicious'
-      ? strings.riskSuspicious
-      : strings.riskNoWarnings;
+  const style = RISK_STYLES[result.riskLevel];
+  const RiskIcon = style.Icon;
 
   return (
     <section
-      aria-labelledby="result-heading"
-      className="space-y-5 rounded-2xl border-2 border-[#D9D3C5] bg-white p-5 shadow-sm sm:p-6"
+      aria-live="polite"
+      className="space-y-6 rounded-2xl border border-[#d6cfc2] bg-white p-5 shadow-sm sm:p-7"
     >
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <h2 id="result-heading" className="text-[24px] font-bold text-[#1A1F1C]">
-          {strings.resultHeading}
+      {/* Risk Banner */}
+      <div className={`rounded-xl p-5 ${style.container}`}>
+        <div className="flex flex-wrap items-center gap-3">
+          <RiskIcon className={`h-8 w-8 shrink-0 ${style.heading}`} aria-hidden="true" />
+          <span
+            className={`inline-block rounded-md px-3 py-1 text-sm font-bold tracking-wide uppercase ${style.badge}`}
+          >
+            {ui.riskBadges[result.riskLevel]}
+          </span>
+        </div>
+        <h2 className={`mt-3 text-2xl font-bold leading-snug sm:text-3xl ${style.heading}`}>
+          {ui.riskLabels[result.riskLevel]}
         </h2>
+      </div>
 
-        {isVoiceAvailable && (
+      {/* Audio Controls */}
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
+        {isSpeaking ? (
           <button
             type="button"
-            onClick={isSpeaking ? onStopAudio : onReplayAudio}
-            className="inline-flex min-h-[52px] items-center gap-2.5 rounded-xl bg-[#1B4332] px-5 py-3 text-[19px] font-bold text-white transition-colors hover:bg-[#143326]"
+            onClick={onStopAudio}
+            className="flex min-h-[54px] flex-1 items-center justify-center gap-3 rounded-xl border-2 border-[#1b4d3e] bg-white px-5 py-3 text-xl font-bold text-[#1b4d3e] transition-colors hover:bg-[#f2ede2] focus:outline-none focus:ring-2 focus:ring-[#1b4d3e] focus:ring-offset-2"
           >
-            {isSpeaking ? (
-              <>
-                <Square className="h-5 w-5 fill-current" aria-hidden="true" />
-                <span>{strings.stopAudio}</span>
-              </>
-            ) : (
-              <>
-                <Volume2 className="h-6 w-6" aria-hidden="true" />
-                <span>{strings.replayAudio}</span>
-              </>
-            )}
+            <Square className="h-6 w-6 fill-current" aria-hidden="true" />
+            <span>{ui.stopAudio}</span>
+          </button>
+        ) : (
+          <button
+            type="button"
+            onClick={onReplayAudio}
+            className="flex min-h-[54px] flex-1 items-center justify-center gap-3 rounded-xl bg-[#1b4d3e] px-5 py-3 text-xl font-bold text-white transition-colors hover:bg-[#143b2f] focus:outline-none focus:ring-2 focus:ring-[#1b4d3e] focus:ring-offset-2"
+          >
+            <Volume2 className="h-6 w-6" aria-hidden="true" />
+            <span>{ui.replayAudio}</span>
           </button>
         )}
       </div>
 
-      {!isVoiceAvailable && (
+      {ttsUnavailable && (
         <div
           role="status"
-          className="rounded-xl border border-[#D9D3C5] bg-[#FAF8F3] px-4 py-3 text-[18px] text-[#434D47]"
+          className="rounded-xl border border-[#b45309] bg-[#fffbeb] p-4 text-lg font-medium text-[#78350f]"
         >
-          {strings.ttsUnavailable}
+          {ui.ttsUnavailable}
         </div>
       )}
 
-      <div
-        role="alert"
-        className={`flex items-center gap-4 rounded-xl border-2 p-4 sm:p-5 ${container}`}
-      >
-        <Icon className="h-10 w-10 shrink-0" aria-hidden="true" />
-        <div>
-          <span
-            className={`inline-block rounded-lg px-3 py-1 text-[17px] font-extrabold tracking-wide ${badge}`}
-          >
-            {riskLabel}
-          </span>
+      {/* Analyzed message preview */}
+      <div className="rounded-xl border border-[#d6cfc2] bg-[#faf7f0] p-4">
+        <p className="text-base font-semibold text-[#44403c]">{ui.inputLabel}</p>
+        <p className="mt-1 break-words text-lg text-[#1c1917]">{analyzedMessage}</p>
+      </div>
+
+      {/* Section 1: Iska matlab */}
+      <div className="rounded-xl border border-[#d6cfc2] bg-[#faf7f0] p-5">
+        <h3 className="text-xl font-bold text-[#1b4d3e]">{ui.resultSections.meaning}</h3>
+        <p className="mt-2 text-xl leading-relaxed text-[#1c1917]">{result.meaning}</p>
+      </div>
+
+      {/* Section 2: Khatre ke sanket */}
+      <div className="rounded-xl border border-[#d6cfc2] bg-[#faf7f0] p-5">
+        <h3 className="text-xl font-bold text-[#1b4d3e]">{ui.resultSections.warningSigns}</h3>
+        <ul className="mt-3 space-y-3">
+          {result.warningSigns.map((sign: string, index: number) => (
+            <li key={index} className="flex items-start gap-3 text-xl leading-relaxed text-[#1c1917]">
+              <AlertTriangle className="mt-1 h-6 w-6 shrink-0 text-[#b45309]" aria-hidden="true" />
+              <span>{sign}</span>
+            </li>
+          ))}
+        </ul>
+      </div>
+
+      {/* Section 3: Aapko kya karna chahiye */}
+      <div className="rounded-xl border-2 border-[#1b4d3e] bg-[#e6f0ec] p-5">
+        <h3 className="text-xl font-bold text-[#1b4d3e]">{ui.resultSections.action}</h3>
+        <div className="mt-2 flex items-start gap-3">
+          <CheckCircle2 className="mt-1 h-7 w-7 shrink-0 text-[#1b4d3e]" aria-hidden="true" />
+          <p className="text-xl font-semibold leading-relaxed text-[#1c1917]">{result.action}</p>
         </div>
       </div>
 
-      <div className="rounded-xl border border-[#D9D3C5] bg-[#FAF8F3] p-4">
-        <div className="text-[16px] font-semibold text-[#434D47]">
-          {strings.checkedMessageLabel}
-        </div>
-        <p className="mt-1 break-words text-[18px] text-[#1A1F1C]">“{message}”</p>
-      </div>
-
-      <div className="rounded-xl border border-[#D9D3C5] bg-white p-5">
-        <h3 className="text-[21px] font-bold text-[#1B4332]">{strings.sectionMeaning}</h3>
-        <p className="mt-2 text-[20px] leading-relaxed text-[#1A1F1C]">{result.meaning}</p>
-      </div>
-
-      <div className="rounded-xl border border-[#D9D3C5] bg-white p-5">
-        <h3 className="text-[21px] font-bold text-[#1B4332]">{strings.sectionWarnings}</h3>
-        {result.warningSigns.length > 0 ? (
-          <ul className="mt-3 space-y-2.5">
-            {result.warningSigns.map((sign, index) => (
-              <li key={index} className="flex items-start gap-3 text-[20px] text-[#1A1F1C]">
-                <ShieldAlert
-                  className="mt-1 h-6 w-6 shrink-0 text-[#B45309]"
-                  aria-hidden="true"
-                />
-                <span>{sign}</span>
-              </li>
+      {/* Transparent classification reasons */}
+      {result.matchedIndicators.length > 0 && (
+        <div className="rounded-xl border border-[#d6cfc2] bg-white p-4">
+          <h4 className="text-lg font-bold text-[#44403c]">{ui.resultSections.reasonsTitle}</h4>
+          <ul className="mt-2 list-disc space-y-1 pl-6 text-lg text-[#44403c]">
+            {result.reasons.map((reason: string, idx: number) => (
+              <li key={idx}>{reason}</li>
             ))}
           </ul>
-        ) : (
-          <p className="mt-2 text-[20px] text-[#434D47]">{strings.noWarningsBullet}</p>
-        )}
+        </div>
+      )}
+
+      {/* Guidance Disclaimer */}
+      <div className="flex items-start gap-3 rounded-xl border border-[#d6cfc2] bg-[#f2ede2] p-4 text-lg text-[#44403c]">
+        <Info className="mt-0.5 h-6 w-6 shrink-0 text-[#1b4d3e]" aria-hidden="true" />
+        <p>{ui.guidanceDisclaimer}</p>
       </div>
 
-      <div className="rounded-xl border-2 border-[#1B4332] bg-[#E8F0EC] p-5">
-        <h3 className="text-[21px] font-bold text-[#1B4332]">{strings.sectionAction}</h3>
-        <p className="mt-2 text-[21px] font-semibold leading-relaxed text-[#1A1F1C]">
-          {result.action}
-        </p>
-      </div>
-
-      <p className="rounded-xl bg-[#F3EFE6] px-4 py-3 text-[17px] text-[#434D47]">
-        {strings.guidanceDisclaimer}
-      </p>
-
-      <div className="flex flex-col gap-3 sm:flex-row">
+      {/* Bottom Action Buttons */}
+      <div className="grid grid-cols-1 gap-3 pt-2 sm:grid-cols-2">
         <button
           type="button"
           onClick={onCheckAnother}
-          className="inline-flex min-h-[54px] flex-1 items-center justify-center gap-2.5 rounded-xl border-2 border-[#1B4332] bg-white px-5 py-3 text-[20px] font-bold text-[#1B4332] transition-colors hover:bg-[#E8F0EC]"
+          className="flex min-h-[54px] items-center justify-center gap-2 rounded-xl border-2 border-[#1b4d3e] bg-white px-5 py-3 text-xl font-bold text-[#1b4d3e] transition-colors hover:bg-[#f2ede2] focus:outline-none focus:ring-2 focus:ring-[#1b4d3e] focus:ring-offset-2"
         >
-          <RotateCcw className="h-5 w-5" aria-hidden="true" />
-          <span>{strings.checkAnother}</span>
+          <RotateCcw className="h-6 w-6" aria-hidden="true" />
+          <span>{ui.checkAnother}</span>
         </button>
 
-        <a
-          href="tel:1930"
-          className="inline-flex min-h-[54px] flex-1 items-center justify-center gap-2.5 rounded-xl bg-[#991B1B] px-5 py-3 text-[20px] font-bold text-white transition-colors hover:bg-[#7F1D1D]"
+        <button
+          type="button"
+          onClick={onCallForHelp}
+          className="flex min-h-[54px] items-center justify-center gap-2 rounded-xl bg-[#991b1b] px-5 py-3 text-xl font-bold text-white transition-colors hover:bg-[#7f1d1d] focus:outline-none focus:ring-2 focus:ring-[#991b1b] focus:ring-offset-2"
         >
-          <PhoneCall className="h-5 w-5" aria-hidden="true" />
-          <span>{strings.callForHelp}</span>
-        </a>
+          <PhoneCall className="h-6 w-6" aria-hidden="true" />
+          <span>{ui.callForHelp}</span>
+        </button>
       </div>
     </section>
   );
