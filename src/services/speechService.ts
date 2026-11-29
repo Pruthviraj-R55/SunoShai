@@ -102,3 +102,4 @@ export function speakText({ text, language, onStart, onEnd, onUnavailable }: Spe
   window.speechSynthesis.speak(utterance);
   return true;
 }
+

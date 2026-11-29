@@ -51,3 +51,4 @@ export function Header({ language, onLanguageChange, tagline }: HeaderProps) {
     </header>
   );
 }
+
